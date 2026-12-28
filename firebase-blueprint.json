@@ -1,0 +1,271 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, theme preference, mode, and XP summary. Strictly owner-only because it stores email PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["student", "teacher"]
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"]
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "streakDays": {
+          "type": "integer"
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "completedIds": {
+          "type": "array",
+          "description": "Bounded list of up to 40 completed classic simulation IDs."
+        },
+        "favoriteIds": {
+          "type": "array",
+          "description": "Bounded list of up to 40 favorited simulation IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "mode", "theme", "xp", "streakDays", "completedIds", "favoriteIds", "createdAt", "updatedAt"]
+    },
+    "CustomLab": {
+      "title": "CustomLab",
+      "description": "A Gemini-designed custom 3D virtual laboratory blueprint saved by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["chemistry", "biology", "physics", "astronomy"]
+        },
+        "environment": {
+          "type": "string",
+          "enum": ["indoor_lab", "garden", "forest", "treehouse", "sky", "space", "underwater", "underground", "lava"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "funIntro": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "safetyPosterTitle": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "safetyPosterType": {
+          "type": "string",
+          "enum": ["corrosive", "flammable", "bio", "neutral", "toxic", "electric", "cosmic"]
+        },
+        "safetyPosterColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "wallTint": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "benchTint": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "meterLabel": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "meterUnit": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "meterInitial": {
+          "type": "number"
+        },
+        "meterMin": {
+          "type": "number"
+        },
+        "meterMax": {
+          "type": "number"
+        },
+        "meterSecondaryLabel": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "meterSecondaryInitial": {
+          "type": "number"
+        },
+        "meterTertiaryLabel": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "meterTertiaryUnit": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "beakerLiquidColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "beakerStartVolumeMl": {
+          "type": "number"
+        },
+        "equation": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "flasks": {
+          "type": "array",
+          "description": "Fixed 4 interactive Erlenmeyer flasks."
+        },
+        "steps": {
+          "type": "array",
+          "description": "Up to 8 guided 3D steps."
+        },
+        "quiz": {
+          "type": "object"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["ai", "preset"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "topic",
+        "domain",
+        "title",
+        "subtitle",
+        "funIntro",
+        "safetyPosterTitle",
+        "safetyPosterType",
+        "safetyPosterColor",
+        "wallTint",
+        "benchTint",
+        "meterLabel",
+        "meterUnit",
+        "meterInitial",
+        "meterMin",
+        "meterMax",
+        "meterSecondaryLabel",
+        "meterSecondaryInitial",
+        "meterTertiaryLabel",
+        "meterTertiaryUnit",
+        "beakerLiquidColor",
+        "beakerStartVolumeMl",
+        "equation",
+        "flasks",
+        "steps",
+        "quiz",
+        "source",
+        "createdAt"
+      ]
+    },
+    "QuizRecord": {
+      "title": "QuizRecord",
+      "description": "Single completed lab or quiz XP event stored per user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced"]
+        },
+        "score": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "xpEarned": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "category", "difficulty", "score", "total", "xpEarned", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile, email PII, settings, and XP summary."
+    },
+    "/users/{userId}/customLabs/{labId}": {
+      "schema": { "$ref": "#/entities/CustomLab" },
+      "description": "Saved custom Gemini-generated 3D laboratories belonging to the user."
+    },
+    "/users/{userId}/quizRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/QuizRecord" },
+      "description": "Completed quiz and 3D lab activity history belonging to the user."
+    }
+  }
+}

@@ -1,0 +1,205 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'mode', 'theme', 'xp', 'streakDays',
+        'completedIds', 'favoriteIds', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'photoURL', 'mode', 'theme', 'xp',
+        'streakDays', 'lastActiveDate', 'completedIds', 'favoriteIds',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.uid == userId &&
+      data.uid == request.auth.uid &&
+      isValidString(data.email, 3, 254) &&
+      data.email == request.auth.token.email &&
+      isValidString(data.displayName, 1, 100) &&
+      (!('photoURL' in data) || isValidString(data.photoURL, 0, 500)) &&
+      data.mode in ['student', 'teacher'] &&
+      data.theme in ['dark', 'light'] &&
+      data.xp is int && data.xp >= 0 && data.xp <= 1000000 &&
+      data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+      (!('lastActiveDate' in data) || isValidString(data.lastActiveDate, 0, 20)) &&
+      isBoundedStringList(data.completedIds, 40) &&
+      isBoundedStringList(data.favoriteIds, 40) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCustomLab(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'topic', 'domain', 'title', 'subtitle', 'funIntro',
+        'safetyPosterTitle', 'safetyPosterType', 'safetyPosterColor',
+        'wallTint', 'benchTint', 'meterLabel', 'meterUnit', 'meterInitial',
+        'meterMin', 'meterMax', 'meterSecondaryLabel', 'meterSecondaryInitial',
+        'meterTertiaryLabel', 'meterTertiaryUnit', 'beakerLiquidColor',
+        'beakerStartVolumeMl', 'equation', 'flasks', 'steps', 'quiz',
+        'source', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'topic', 'domain', 'environment', 'title', 'subtitle', 'funIntro',
+        'safetyPosterTitle', 'safetyPosterType', 'safetyPosterColor',
+        'wallTint', 'benchTint', 'meterLabel', 'meterUnit', 'meterInitial',
+        'meterMin', 'meterMax', 'meterSecondaryLabel', 'meterSecondaryInitial',
+        'meterTertiaryLabel', 'meterTertiaryUnit', 'beakerLiquidColor',
+        'beakerStartVolumeMl', 'equation', 'flasks', 'steps', 'quiz',
+        'source', 'createdAt'
+      ]) &&
+      data.ownerId == userId &&
+      data.ownerId == request.auth.uid &&
+      isValidString(data.topic, 1, 160) &&
+      data.domain in ['chemistry', 'biology', 'physics', 'astronomy'] &&
+      (!('environment' in data) || data.environment in ['indoor_lab', 'garden', 'forest', 'treehouse', 'sky', 'space', 'underwater', 'underground', 'lava']) &&
+      isValidString(data.title, 1, 140) &&
+      isValidString(data.subtitle, 0, 260) &&
+      isValidString(data.funIntro, 0, 800) &&
+      isValidString(data.safetyPosterTitle, 1, 24) &&
+      data.safetyPosterType in ['corrosive', 'flammable', 'bio', 'neutral', 'toxic', 'electric', 'cosmic'] &&
+      isHexColor(data.safetyPosterColor) &&
+      isHexColor(data.wallTint) &&
+      isHexColor(data.benchTint) &&
+      isValidString(data.meterLabel, 1, 12) &&
+      isValidString(data.meterUnit, 0, 10) &&
+      data.meterInitial is number && data.meterInitial >= -10000 && data.meterInitial <= 1000000 &&
+      data.meterMin is number && data.meterMin >= -10000 && data.meterMin <= 1000000 &&
+      data.meterMax is number && data.meterMax >= -10000 && data.meterMax <= 1000000 &&
+      isValidString(data.meterSecondaryLabel, 0, 16) &&
+      data.meterSecondaryInitial is number &&
+      isValidString(data.meterTertiaryLabel, 0, 16) &&
+      isValidString(data.meterTertiaryUnit, 0, 10) &&
+      isHexColor(data.beakerLiquidColor) &&
+      data.beakerStartVolumeMl is number && data.beakerStartVolumeMl >= 1 && data.beakerStartVolumeMl <= 500 &&
+      isValidString(data.equation, 0, 240) &&
+      data.flasks is list && data.flasks.size() == 4 && data.flasks[0] is map &&
+      data.steps is list && data.steps.size() >= 1 && data.steps.size() <= 8 && data.steps[0] is map &&
+      data.quiz is map &&
+      data.source in ['ai', 'preset'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidQuizRecord(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'category', 'difficulty', 'score', 'total', 'xpEarned', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'category', 'difficulty', 'score', 'total', 'xpEarned', 'createdAt'
+      ]) &&
+      data.ownerId == userId &&
+      data.ownerId == request.auth.uid &&
+      isValidString(data.category, 1, 120) &&
+      data.difficulty in ['Beginner', 'Intermediate', 'Advanced'] &&
+      data.score is int && data.score >= 0 && data.score <= 100 &&
+      data.total is int && data.total >= 1 && data.total <= 100 &&
+      data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 500 &&
+      data.createdAt is timestamp;
+    }
+
+    // 4. Users Profile Collection (PII strictly owner-only, NO list allowed)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'photoURL', 'mode', 'theme', 'xp', 'streakDays',
+          'lastActiveDate', 'completedIds', 'favoriteIds', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // 5. Saved Custom AI-Generated 3D Labs Subcollection
+      match /customLabs/{labId} {
+        allow get: if isValidId(userId) && isValidId(labId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(labId) &&
+          isValidCustomLab(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(labId);
+      }
+
+      // 6. Quiz & 3D Lab XP History Subcollection
+      match /quizRecords/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(recordId) &&
+          isValidQuizRecord(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(recordId);
+      }
+    }
+  }
+}

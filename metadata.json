@@ -1,0 +1,6 @@
+{
+  "name": "SimuLab",
+  "description": "An interactive virtual science laboratory featuring Physics, Chemistry, Biology, 3D Astronomy, and Mathematics simulations alongside LabBuddy AI, challenges, and teacher demonstration tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
